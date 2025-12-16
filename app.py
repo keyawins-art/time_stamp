@@ -99,6 +99,17 @@ def start_session():
         now = datetime.utcnow()
         today = now.strftime('%Y-%m-%d')
         
+        # Close any existing active sessions for this device
+        existing_active = Session.query.filter(
+            Session.device_id == device_id,
+            Session.status == 'active'
+        ).all()
+        
+        for session in existing_active:
+            session.status = 'completed'
+            session.session_end = session.last_heartbeat
+            session.runtime_seconds = int((session.session_end - session.session_start).total_seconds())
+        
         # Create new session
         new_session = Session(
             device_id=device_id,
