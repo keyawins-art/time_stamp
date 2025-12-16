@@ -356,33 +356,7 @@
                 const data = await response.json();
 
                 if (data.success) {
-                    // Inject Demo Data as requested
-                    let history = data.history;
-
-                    // Demo data map (Date -> Hours)
-                    const demoData = {
-                        '2025-12-09': 2,
-                        '2025-12-10': 3,
-                        '2025-12-11': 6,
-                        '2025-12-12': 2,
-                        '2025-12-13': 8,
-                        '2025-12-14': 12
-                    };
-
-                    // Merge demo data into history
-                    // We map over the existing history (last 30 days) and update values if they match demo dates
-                    history = history.map(h => {
-                        if (demoData[h.date] !== undefined) {
-                            return {
-                                ...h,
-                                runtime_hours: demoData[h.date],
-                                runtime_seconds: demoData[h.date] * 3600
-                            };
-                        }
-                        return h;
-                    });
-
-                    renderChart(history);
+                    renderChart(data.history);
                 }
             } catch (error) {
                 console.error('Error fetching historical data:', error);
