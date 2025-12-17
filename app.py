@@ -8,15 +8,12 @@ app = Flask(__name__)
 CORS(app)
 
 # Database configuration - uses PostgreSQL on Render, SQLite locally
-database_url = os.environ.get('DATABASE_URL')
-if database_url:
-    # Render provides DATABASE_URL, but we need to update postgres:// to postgresql://
-    if database_url.startswith('postgres://'):
-        database_url = database_url.replace('postgres://', 'postgresql://', 1)
-    app.config['SQLALCHEMY_DATABASE_URI'] = database_url
-else:
-    # Local development - use SQLite
-    app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///sessions.db'
+# Database configuration
+database_url = 'postgresql://timestamp_db_user:JyNJi9u7NXe0b2gpfyskXJPNNZ5xvyvm@dpg-d516l6t6ubrc73dd3nmg-a/timestamp_db'
+# Render provides postgres:// but SQLAlchemy needs postgresql://
+if database_url.startswith('postgres://'):
+    database_url = database_url.replace('postgres://', 'postgresql://', 1)
+app.config['SQLALCHEMY_DATABASE_URI'] = database_url
 
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
