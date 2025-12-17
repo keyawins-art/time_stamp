@@ -522,7 +522,7 @@
 
             div.innerHTML = `
                 <div class="session-header">
-                    <div class="session-id">Session #${session.id}</div>
+                    <div class="session-id">Session #${session.session_number || session.id}</div>
                     <span class="session-status ${session.status}">${statusText}</span>
                 </div>
                 <div class="session-details">

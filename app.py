@@ -32,10 +32,12 @@ class Session(db.Model):
     runtime_seconds = db.Column(db.Integer, default=0)
     date = db.Column(db.String(10), nullable=False, index=True)  # YYYY-MM-DD
     status = db.Column(db.String(20), default='active')  # 'active' or 'completed'
+    device_session_id = db.Column(db.Integer, default=1)
 
     def to_dict(self):
         return {
             'id': self.id,
+            'session_number': self.device_session_id,
             'device_id': self.device_id,
             'session_start': self.session_start.strftime('%Y-%m-%d %H:%M:%S'),
             'last_heartbeat': self.last_heartbeat.strftime('%Y-%m-%d %H:%M:%S'),
@@ -110,9 +112,14 @@ def start_session():
             session.session_end = session.last_heartbeat
             session.runtime_seconds = int((session.session_end - session.session_start).total_seconds())
         
+        # Calculate next session ID for this device for TODAY
+        last_session_today = Session.query.filter_by(device_id=device_id, date=today).order_by(Session.device_session_id.desc()).first()
+        next_session_id = (last_session_today.device_session_id + 1) if last_session_today and last_session_today.device_session_id else 1
+
         # Create new session
         new_session = Session(
             device_id=device_id,
+            device_session_id=next_session_id,
             session_start=now,
             last_heartbeat=now,
             date=today,
